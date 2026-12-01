@@ -1,11 +1,11 @@
 import ky from "ky";
 import { toast } from "sonner";
 import { useState } from "react";
-import { 
-  CopyIcon, 
-  HistoryIcon, 
-  LoaderIcon, 
-  PlusIcon
+import {
+  CopyIcon,
+  HistoryIcon,
+  LoaderIcon,
+  PlusIcon,
 } from "lucide-react";
 
 import {
@@ -44,7 +44,7 @@ import { PastConversationsDialog } from "./past-conversations-dialog";
 
 interface ConversationSidebarProps {
   projectId: Id<"projects">;
-};
+}
 
 export const ConversationSidebar = ({
   projectId,
@@ -56,7 +56,7 @@ export const ConversationSidebar = ({
   ] = useState<Id<"conversations"> | null>(null);
   const [
     pastConversationsOpen,
-    setPastConversationsOpen
+    setPastConversationsOpen,
   ] = useState(false);
 
   const createConversation = useCreateConversation();
@@ -68,8 +68,12 @@ export const ConversationSidebar = ({
   const activeConversation = useConversation(activeConversationId);
   const conversationMessages = useMessages(activeConversationId);
 
+  const orderedMessages = conversationMessages
+    ? [...conversationMessages].reverse()
+    : [];
+
   // Check if any message is currently processing
-  const isProcessing = conversationMessages?.some(
+  const isProcessing = orderedMessages.some(
     (msg) => msg.status === "processing"
   );
 
@@ -100,7 +104,7 @@ export const ConversationSidebar = ({
   const handleSubmit = async (message: PromptInputMessage) => {
     // If processing and no new message, this is just a stop function
     if (isProcessing && !message.text) {
-      await handleCancel()
+      await handleCancel();
       setInput("");
       return;
     }
@@ -127,7 +131,7 @@ export const ConversationSidebar = ({
     }
 
     setInput("");
-  }
+  };
 
   return (
     <>
@@ -161,7 +165,7 @@ export const ConversationSidebar = ({
         </div>
         <Conversation className="flex-1">
           <ConversationContent>
-            {conversationMessages?.map((message, messageIndex) => (
+            {orderedMessages.map((message, messageIndex) => (
               <Message
                 key={message._id}
                 from={message.role}
@@ -182,26 +186,25 @@ export const ConversationSidebar = ({
                 </MessageContent>
                 {message.role === "assistant" &&
                   message.status === "completed" &&
-                  messageIndex === (conversationMessages?.length ?? 0) - 1 && (
+                  messageIndex === orderedMessages.length - 1 && (
                     <MessageActions>
                       <MessageAction
                         onClick={() => {
-                          navigator.clipboard.writeText(message.content)
+                          navigator.clipboard.writeText(message.content);
                         }}
                         label="Copy"
                       >
                         <CopyIcon className="size-3" />
                       </MessageAction>
                     </MessageActions>
-                  )
-                }
+                  )}
               </Message>
             ))}
           </ConversationContent>
           <ConversationScrollButton />
         </Conversation>
         <div className="p-3">
-          <PromptInput 
+          <PromptInput
             onSubmit={handleSubmit}
             className="mt-2"
           >

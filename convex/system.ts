@@ -69,7 +69,7 @@ export const updateMessageContent = mutation({
   },
   handler: async (ctx, args) => {
     validateInternalKey(args.internalKey);
-
+ 
     await ctx.db.patch(args.messageId, {
       content: args.content,
       status: "completed" as const,
