@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { useCreateProject } from "../hooks/use-projects";
 import { ProjectsCommandDialog } from "./projects-command-dialog";
+import { ImportGithubDialog } from "./import-github-dialog";
 
 const font = Poppins({
     subsets: ["latin"],
@@ -29,6 +30,7 @@ export const ProjectsView = () => {
     const createProject = useCreateProject();
 
     const [commandDialogOpen, setCommandDialogOpen] = useState(false);
+    const [importDialogOpen, setImportDialogOpen] = useState(false);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -36,6 +38,10 @@ export const ProjectsView = () => {
                 if(e.key === "k"){
                     e.preventDefault();
                     setCommandDialogOpen(true);
+                }
+                if(e.key === "i"){
+                    e.preventDefault();
+                    setImportDialogOpen(true);
                 }
             }
         }
@@ -50,6 +56,11 @@ export const ProjectsView = () => {
             <ProjectsCommandDialog 
                 open={commandDialogOpen}
                 onOpenChange={setCommandDialogOpen}
+            />
+
+            <ImportGithubDialog
+                open={importDialogOpen}
+                onOpenChange={setImportDialogOpen}
             />
 
 
@@ -97,7 +108,7 @@ export const ProjectsView = () => {
                                     </span>
                                 </div>
                             </Button>
-                            <Button variant="outline" onClick={() => { }} className="h-full items-start justify-start p-4 bg-background border flex flex-col gap-6 rounded-none">
+                            <Button variant="outline" onClick={() => setImportDialogOpen(true)} className="h-full items-start justify-start p-4 bg-background border flex flex-col gap-6 rounded-none">
                                 <div className="flex items-center justify-between w-full">
                                     <FaGithub className="size-4" />
                                     <Kbd className="bg-accent border" >
